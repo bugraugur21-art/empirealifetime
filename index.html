@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#d4a238">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <title>EMPIRE – A Lifetime of Business</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 950: '#070b14', 900: '#0d1424', 800: '#152038', 700: '#1f2e4d' },
+                        gold: { 400: '#e5b84b', 500: '#d4a238', 600: '#b38326' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #070b14; color: #e2e8f0; font-family: 'Inter', sans-serif; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0d1424; }
+        ::-webkit-scrollbar-thumb { background: #1f2e4d; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d4a238; }
+        .tab-active { background: linear-gradient(90deg, rgba(212,162,56,0.15) 0%, transparent 100%); border-left: 3px solid #d4a238; color: #e5b84b; }
+        .card { background-color: #0d1424; border: 1px solid #1f2e4d; border-radius: 0.75rem; }
+        .btn-gold { background: linear-gradient(135deg, #d4a238 0%, #b38326 100%); color: #070b14; font-weight: 600; transition: all 0.2s; }
+        .btn-gold:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-outline { border: 1px solid #1f2e4d; background: #152038; color: #cbd5e1; transition: all 0.2s; }
+        .btn-outline:hover { border-color: #d4a238; color: #e5b84b; }
+        input, select { background-color: #070b14; border: 1px solid #1f2e4d; color: #f8fafc; border-radius: 0.5rem; padding: 0.5rem 0.75rem; outline: none; transition: border-color 0.2s; }
+        input:focus, select:focus { border-color: #d4a238; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- ==================== MODAL: ÖZEL MESAJ & KARAR KUTUSU (ALERT YERİNE) ==================== -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="card max-w-lg w-full p-6 shadow-2xl border-gold-500/40">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="modal-title" class="text-lg font-bold text-gold-400">Bildirim</h3>
+                <button id="modal-close-x" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <div id="modal-body" class="text-sm text-slate-300 space-y-3 mb-6 leading-relaxed"></div>
+            <div id="modal-actions" class="flex flex-wrap justify-end gap-3"></div>
+        </div>
+    </div>
+
+    <!-- ==================== KARAKTER OLUŞTURMA EKRANI ==================== -->
+    <div id="setup-screen" class="min-h-screen flex items-center justify-center p-4 py-10">
+        <div class="card max-w-4xl w-full p-6 md:p-8 shadow-2xl border-gold-500/30">
+            <div class="text-center mb-8 border-b border-navy-700 pb-6">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gold-500/10 border border-gold-500/40 mb-3">
+                    <svg class="w-8 h-8 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                </div>
+                <h1 class="text-3xl font-bold tracking-tight text-white">EMPIRE</h1>
+                <p class="text-gold-400 text-sm tracking-widest uppercase mt-1">A Lifetime of Business • 2027</p>
+                <p class="text-slate-400 text-xs mt-2">Kapsamlı İş Dünyası, Ekonomi ve Holding Yönetimi Simülasyonu</p>
+                <p class="text-gold-500/80 text-[11px] font-medium tracking-widest uppercase mt-2">by buğra uğur</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Sol: Karakter Bilgileri -->
+                <div class="space-y-4">
+                    <h2 class="text-sm font-semibold text-gold-400 uppercase tracking-wider">1. Kurucu Profili</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Ad</label>
+                            <input type="text" id="setup-fname" value="Ahmet" class="w-full text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Soyad</label>
+                            <input type="text" id="setup-lname" value="Yılmaz" class="w-full text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Başlangıç Yaşı</label>
+                            <input type="number" id="setup-age" value="28" min="18" max="60" class="w-full text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Şehir</label>
+                            <select id="setup-city" class="w-full text-sm">
+                                <option value="İstanbul">İstanbul</option>
+                                <option value="Ankara">Ankara</option>
+                                <option value="İzmir">İzmir</option>
+                                <option value="Bursa">Bursa</option>
+                                <option value="Çorum">Çorum</option>
+                                <option value="Gaziantep">Gaziantep</option>
+                                <option value="Antalya">Antalya</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Eğitim Seviyesi</label>
+                            <select id="setup-edu" class="w-full text-sm">
+                                <option value="Lise">Lise</option>
+                                <option value="Lisans" selected>Lisans (Üniversite)</option>
+                                <option value="Yüksek Lisans">Yüksek Lisans (MBA)</option>
+                                <option value="Doktora">Doktora</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Zorluk Seviyesi</label>
+                            <select id="setup-diff" class="w-full text-sm" onchange="UIModule.updateSetupPreview()">
+                                <option value="easy">Kolay (2.500.000 ₺)</option>
+                                <option value="normal" selected>Normal (1.000.000 ₺)</option>
+                                <option value="hard">Zor (450.000 ₺)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ: İlk İşletme & Amblem -->
+                <div class="space-y-4">
+                    <h2 class="text-sm font-semibold text-gold-400 uppercase tracking-wider">2. İlk İşletme & Amblem</h2>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">İlk İşletme Adı</label>
+                        <input type="text" id="setup-comp-name" value="Yılmaz Ticaret" class="w-full text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Başlangıç Sektörü</label>
+                        <select id="setup-sector" class="w-full text-sm" onchange="UIModule.updateSetupPreview()"></select>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Sembol</label>
+                            <select id="setup-icon" class="w-full text-sm" onchange="UIModule.updateSetupPreview()">
+                                <option value="diamond">Elmas</option>
+                                <option value="hexagon">Altıgen</option>
+                                <option value="circle">Çember</option>
+                                <option value="shield">Kalkan</option>
+                                <option value="bars">Yükseliş</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Renk</label>
+                            <input type="color" id="setup-color" value="#d4a238" class="w-full h-10 p-1 cursor-pointer" onchange="UIModule.updateSetupPreview()">
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <span class="text-[10px] text-slate-400 mb-1">Önizleme</span>
+                            <div id="setup-emblem-preview" class="w-10 h-10 rounded-lg bg-navy-800 border border-navy-700 flex items-center justify-center"></div>
+                        </div>
+                    </div>
+                    <div id="setup-capital-info" class="p-3 rounded-lg bg-navy-800/80 border border-navy-700 text-xs text-slate-300"></div>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-navy-700 flex flex-col sm:flex-row gap-3 justify-between items-center">
+                <div class="flex gap-2">
+                    <button id="btn-load-saved" class="btn-outline px-4 py-2.5 rounded-lg text-sm hidden">Kayıtlı Oyuna Devam Et</button>
+                    <label class="btn-outline px-4 py-2.5 rounded-lg text-sm cursor-pointer">
+                        JSON Yükle
+                        <input type="file" id="setup-import-file" accept=".json" class="hidden">
+                    </label>
+                </div>
+                <button id="btn-start-game" class="btn-gold px-8 py-3 rounded-lg text-sm w-full sm:w-auto">Kariyere Başla (2027)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ANA OYUN ARAYÜZÜ ==================== -->
+    <div id="game-screen" class="hidden flex flex-col min-h-screen">
+        <!-- Üst Bilgi Çubuğu -->
+        <header class="bg-navy-900 border-b border-navy-700 sticky top-0 z-30 px-4 py-3">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <button id="mobile-menu-btn" class="lg:hidden btn-outline p-2 rounded-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="hdr-player-name" class="font-bold text-white text-sm sm:text-base">Ahmet Yılmaz</span>
+                            <span id="hdr-title" class="text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-400 border border-gold-500/30 hidden sm:inline">Girişimci</span>
+                        </div>
+                        <div class="text-xs text-slate-400 flex items-center gap-2">
+                            <span id="hdr-date" class="text-gold-400 font-medium">Ocak 2027</span>
+                            <span>•</span>
+                            <span id="hdr-age">28 Yaş</span>
+                            <span>•</span>
+                            <span id="hdr-health" class="text-emerald-400">Sağlık: %95</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hızlı Finansal Özet -->
+                <div class="hidden xl:flex items-center gap-6 text-xs">
+                    <div><span class="text-slate-400 block">Nakit Varlığı</span><span id="hdr-cash" class="font-bold text-emerald-400 text-sm">0 ₺</span></div>
+                    <div><span class="text-slate-400 block">Net Servet</span><span id="hdr-networth" class="font-bold text-white text-sm">0 ₺</span></div>
+                    <div><span class="text-slate-400 block">Toplam Borç</span><span id="hdr-debt" class="font-bold text-rose-400 text-sm">0 ₺</span></div>
+                    <div><span class="text-slate-400 block">Şirket / Personel</span><span id="hdr-counts" class="font-bold text-slate-200 text-sm">0 / 0</span></div>
+                </div>
+
+                <!-- Zaman Kontrolü -->
+                <div class="flex items-center gap-2">
+                    <button id="btn-next-month" class="btn-gold px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm flex items-center gap-1.5">
+                        <span>+1 Ay</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
+                    </button>
+                    <button id="btn-next-quarter" class="btn-outline px-3 py-2 rounded-lg text-xs sm:text-sm">+1 Çeyrek</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex flex-1 max-w-7xl w-full mx-auto relative">
+            <!-- Sol Navigasyon Menüsü -->
+            <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-20 w-60 bg-navy-900 border-r border-navy-700 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col pt-16 lg:pt-4">
+                <nav id="nav-menu" class="flex-1 overflow-y-auto px-2 space-y-1 text-sm"></nav>
+                <div class="p-3 border-t border-navy-700 text-xs space-y-2">
+                    <button id="btn-manual-save" class="w-full btn-outline py-1.5 rounded text-center">Oyunu Kaydet</button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-export-json" class="btn-outline py-1.5 rounded text-center text-[11px]">JSON İndir</button>
+                        <button id="btn-reset-game" class="btn-outline py-1.5 rounded text-center text-[11px] hover:border-rose-500 hover:text-rose-400">Yeni Oyun</button>
+                    </div>
+                    <div class="pt-2 text-center text-[10px] tracking-widest uppercase text-gold-500/70 font-medium">by buğra uğur</div>
+                </div>
+            </aside>
+
+            <!-- Ana İçerik Alanı -->
+            <main id="main-content" class="flex-1 p-4 sm:p-6 overflow-x-hidden"></main>
+        </div>
+    </div>
+
+    <script>
+    /**
+     * ============================================================================
+     * 1. DATA MODULE (data.js mantıksal karşılığı)
+     * Sektörler, yöneticiler, zorluk ayarları ve rastgele olay havuzu.
+     * ============================================================================
+     */
+    const DataModule = {
+        VERSION: "1.0.0",
+        MONTHS: ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],
+        DIFFICULTIES: {
+            easy:   { label: "Kolay",  startCash: 2500000, interestMod: -3, crisisChance: 0.10, demandMod: 1.15 },
+            normal: { label: "Normal", startCash: 1000000, interestMod: 0,  crisisChance: 0.18, demandMod: 1.00 },
+            hard:   { label: "Zor",    startCash: 450000,  interestMod: 5,  crisisChance: 0.28, demandMod: 0.88 }
+        },
+        SECTORS: [
+            { id: "market",     name: "Süpermarket / Perakende", category: "Perakende ve Ticaret", minCapital: 250000, baseRevPerEmp: 98000,  baseSalary: 27000, margin: 0.25, fixedCost: 40000, risk: 0.15, growth: 0.04, exportRatio: 0.0 },
+            { id: "tekstil_m",  name: "Tekstil Mağazası",        category: "Perakende ve Ticaret", minCapital: 200000, baseRevPerEmp: 92000,  baseSalary: 25500, margin: 0.32, fixedCost: 32000, risk: 0.20, growth: 0.05, exportRatio: 0.05 },
+            { id: "elektronik", name: "Elektronik Mağazası",     category: "Perakende ve Ticaret", minCapital: 400000, baseRevPerEmp: 155000, baseSalary: 32000, margin: 0.20, fixedCost: 50000, risk: 0.25, growth: 0.06, exportRatio: 0.0 },
+            { id: "restoran",   name: "Restoran & Kafe",         category: "Hizmet ve Turizm",     minCapital: 180000, baseRevPerEmp: 82000,  baseSalary: 26000, margin: 0.38, fixedCost: 34000, risk: 0.26, growth: 0.05, exportRatio: 0.0 },
+            { id: "tekstil_f",  name: "Tekstil Fabrikası",       category: "Sanayi ve Üretim",     minCapital: 1200000,baseRevPerEmp: 132000, baseSalary: 30000, margin: 0.27, fixedCost: 135000,risk: 0.22, growth: 0.05, exportRatio: 0.55 },
+            { id: "gida_f",     name: "Gıda Üretim Tesisi",      category: "Sanayi ve Üretim",     minCapital: 1500000,baseRevPerEmp: 145000, baseSalary: 31000, margin: 0.25, fixedCost: 155000,risk: 0.18, growth: 0.04, exportRatio: 0.25 },
+            { id: "lojistik",   name: "Nakliye ve Lojistik",     category: "Lojistik ve Ulaşım",   minCapital: 600000, baseRevPerEmp: 122000, baseSalary: 33000, margin: 0.26, fixedCost: 82000, risk: 0.24, growth: 0.06, exportRatio: 0.20 },
+            { id: "insaat",     name: "Müteahhitlik / İnşaat",   category: "İnşaat ve Gayrimenkul",minCapital: 2000000,baseRevPerEmp: 210000, baseSalary: 38000, margin: 0.28, fixedCost: 180000,risk: 0.35, growth: 0.07, exportRatio: 0.10 },
+            { id: "yazilim",    name: "Yazılım ve Teknoloji",    category: "Teknoloji",            minCapital: 400000, baseRevPerEmp: 165000, baseSalary: 68000, margin: 0.36, fixedCost: 60000, risk: 0.25, growth: 0.08, exportRatio: 0.55 },
+            { id: "enerji",     name: "Güneş Enerjisi Santrali", category: "Enerji",               minCapital: 3500000,baseRevPerEmp: 340000, baseSalary: 45000, margin: 0.40, fixedCost: 225000,risk: 0.15, growth: 0.07, exportRatio: 0.0 }
+        ],
+        EDUCATION_MODS: {
+            "Lise":          { repBonus: 0,  mgrQualityBonus: 0, loanRateDiscount: 0 },
+            "Lisans":        { repBonus: 5,  mgrQualityBonus: 3, loanRateDiscount: 0.5 },
+            "Yüksek Lisans": { repBonus: 10, mgrQualityBonus: 6, loanRateDiscount: 1.5 },
+            "Doktora":       { repBonus: 14, mgrQualityBonus: 8, loanRateDiscount: 2.0 }
+        },
+        CITY_MODS: {
+            "İstanbul":  { costMod: 1.12, demandMod: 1.10 },
+            "Ankara":    { costMod: 1.03, demandMod: 1.03 },
+            "İzmir":     { costMod: 1.02, demandMod: 1.04 },
+            "Bursa":     { costMod: 0.98, demandMod: 1.01 },
+            "Gaziantep": { costMod: 0.93, demandMod: 0.98 },
+            "Antalya":   { costMod: 1.00, demandMod: 1.05 },
+            "Çorum":     { costMod: 0.90, demandMod: 0.95 }
+        },
+        INVESTMENTS: [
+            { id: "rnd",    name: "Ar-Ge Yatırımı",       duration: 18, monthlyCost: 45000, desc: "18 ay sonunda sektörel kâr marjını +4 puan artırır.", effect: (c) => { c.bonusMargin = +(c.bonusMargin + 0.04).toFixed(3); } },
+            { id: "brand",  name: "Marka İnşası",         duration: 12, monthlyCost: 35000, desc: "12 ay sonunda şirket itibarını +15 puan artırır.", effect: (c) => { c.reputation = Math.min(100, c.reputation + 15); } },
+            { id: "export", name: "Uluslararası Açılım",  duration: 24, monthlyCost: 60000, desc: "24 ay sonunda ihracat oranını +%20 artırır.", effect: (c) => { c.bonusExport = +(c.bonusExport + 0.20).toFixed(2); } }
+        ],
+        SECTOR_RISKS: {
+            "insaat":     { title: "Ruhsat Gecikmesi / Proje İptali", text: "Belediye izinlerindeki gecikme nedeniyle şantiye maliyetleri arttı ve tahsilat sarktı.", cashHit: 0.14, repHit: 4 },
+            "tekstil_f":  { title: "Hammadde Fiyat Şoku", text: "Pamuk ve iplik fiyatlarındaki ani yükseliş üretim maliyetlerini vurdu.", cashHit: 0.10, repHit: 1 },
+            "tekstil_m":  { title: "Sezon Sonu İndirim Baskısı", text: "Elde kalan sezonluk ürünler nedeniyle stok maliyeti oluştu.", cashHit: 0.08, repHit: 2 },
+            "yazilim":    { title: "Kritik Personel Kaybı", text: "Kıdemli bir yazılım mühendisi rakip firmaya geçti; teslimatlar aksadı.", cashHit: 0.09, repHit: 5, empHit: 1 },
+            "enerji":     { title: "Teşvik Değişikliği / Panel Arızası", text: "Enerji teşviklerinde revizyon yapıldı ve bakım maliyeti oluştu.", cashHit: 0.12, repHit: 2 },
+            "restoran":   { title: "Müşteri Şikayeti / Denetim", text: "Gıda güvenliği denetimi ve sosyal medya şikayetleri itibarı sarstı.", cashHit: 0.08, repHit: 8 },
+            "market":     { title: "Soğuk Zincir / Fire Kaybı", text: "Raf ömrü dolan ürünler ve soğutucu arızası ekstra maliyet yarattı.", cashHit: 0.07, repHit: 3 },
+            "elektronik": { title: "Garanti ve İade Dalgası", text: "Tedarik edilen bir partide arıza çıkması üzerine iade masrafları arttı.", cashHit: 0.09, repHit: 4 },
+            "gida_f":     { title: "Gıda Güvenliği İncelemesi", text: "Üretim hattı geçici olarak yavaşlatıldı ve ek laboratuvar gideri doğdu.", cashHit: 0.10, repHit: 6 },
+            "lojistik":   { title: "Akaryakıt ve Araç Arıza Maliyeti", text: "Filodaki bakım ihtiyaçları aylık nakit akışını zorladı.", cashHit: 0.09, repHit: 2 }
+        },
+        ROLES: ["CEO", "CFO", "COO", "Pazarlama Direktörü", "Üretim Müdürü", "Operasyon Müdürü", "Finans Müdürü", "İK Direktörü"],
+        FIRST_NAMES: ["Mehmet", "Ayşe", "Can", "Zeynep", "Burak", "Elif", "Murat", "Selin", "Kerem", "Deniz", "Emre", "İrem", "Hakan", "Ebru"],
+        LAST_NAMES: ["Kaya", "Demir", "Çelik", "Şahin", "Yıldız", "Arslan", "Koç", "Aydın", "Öztürk", "Aksoy", "Erdoğan", "Güneş"],
+        HOLDING_REQ_CASH: 5000000,
+        HOLDING_REQ_COMPANIES: 2,
+        CAREER_TITLES: [
+            { minNetWorth: 0,         title: "Küçük İşletme Sahibi" },
+            { minNetWorth: 1500000,   title: "Girişimci" },
+            { minNetWorth: 5000000,   title: "İş İnsanı" },
+            { minNetWorth: 15000000,  title: "Şirketler Grubu Sahibi" },
+            { minNetWorth: 50000000,  title: "Holding Başkanı" },
+            { minNetWorth: 150000000, title: "Ulusal İş Dünyası Lideri" },
+            { minNetWorth: 500000000, title: "Küresel Holding Sahibi" }
+        ],
+        EVENTS: [
+            {
+                id: "rate_hike", title: "Merkez Bankası Faiz Artışı",
+                desc: "Enflasyonla mücadele kapsamında politika faizi artırıldı. Kredi maliyetleri yükselecek.",
+                effect: (state) => { state.economy.interestRate = Math.min(60, state.economy.interestRate + 4); return "Faiz oranları 4 puan arttı."; }
+            },
+            {
+                id: "rate_cut", title: "Merkez Bankası Faiz İndirimi",
+                desc: "Ekonomik canlanma sinyalleriyle faiz oranları düşürüldü.",
+                effect: (state) => { state.economy.interestRate = Math.max(8, state.economy.interestRate - 3); return "Faiz oranları 3 puan düştü."; }
+            },
+            {
+                id: "demand_boom", title: "Tüketici Talebinde Güçlü Artış",
+                desc: "Piyasalarda güven endeksi yükseldi ve perakende harcamalar canlandı.",
+                effect: (state) => { state.economy.demandIndex = +(Math.min(1.4, state.economy.demandIndex + 0.12)).toFixed(2); return "Tüketici talebi %12 arttı."; }
+            },
+            {
+                id: "energy_crisis", title: "Enerji Maliyetlerinde Şok Artış",
+                desc: "Küresel piyasalardaki dalgalanma elektrik ve doğalgaz fiyatlarını yükseltti.",
+                effect: (state) => { state.economy.energyCostIndex = +(Math.min(1.8, state.economy.energyCostIndex + 0.18)).toFixed(2); return "Enerji maliyet endeksi %18 arttı."; }
+            },
+            {
+                id: "export_opp", title: "Büyük İhracat Fırsatı",
+                desc: "Avrupa pazarından gelen talep ihracatçı firmalara ek gelir kapısı açtı.",
+                effect: (state) => {
+                    state.economy.fxRate = +(state.economy.fxRate * 1.06).toFixed(2);
+                    return "Döviz kuru %6 yükseldi, ihracatçı şirketler avantaj kazandı.";
+                }
+            },
+            {
+                id: "crisis", title: "Küresel Ekonomik Durgunluk",
+                desc: "Finansal piyasalarda sert satış dalgası yaşandı. Nakit yönetimi kritik hale geldi.",
+                effect: (state) => {
+                    state.economy.demandIndex = +(Math.max(0.65, state.economy.demandIndex - 0.16)).toFixed(2);
+                    state.economy.inflation = Math.min(85, state.economy.inflation + 6);
+                    return "Talep %16 daraldı, enflasyon 6 puan yükseldi.";
+                }
+            }
+        ],
+        getEmblemSVG(icon, color, size = 28) {
+            const icons = {
+                diamond: `<polygon points="12,2 22,12 12,22 2,12" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="2"/>`,
+                hexagon: `<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="2"/>`,
+                circle:  `<circle cx="12" cy="12" r="9" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="${color}"/>`,
+                shield:  `<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="2"/>`,
+                bars:    `<rect x="4" y="13" width="4" height="7" fill="${color}"/><rect x="10" y="9" width="4" height="11" fill="${color}"/><rect x="16" y="4" width="4" height="16" fill="${color}"/>`
+            };
+            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">${icons[icon] || icons.diamond}</svg>`;
+        }
+    };
+
+    /**
+     * ============================================================================
+     * 2. STORAGE MODULE (storage.js mantıksal karşılığı)
+     * Otomatik kayıt, yükleme, temizleme ve JSON dışa aktarma.
+     * ============================================================================
+     */
+    const StorageModule = {
+        KEY: "empire_business_sim_save_v1",
+        save(state) {
+            try {
+                state.meta = state.meta || { version: DataModule.VERSION };
+                state.meta.savedAt = new Date().toISOString();
+                localStorage.setItem(this.KEY, JSON.stringify(state));
+                return true;
+            } catch (err) {
+                console.error("Kayıt hatası:", err);
+                return false;
+            }
+        },
+        load() {
+            try {
+                const raw = localStorage.getItem(this.KEY);
+                if (!raw) return null;
+                const data = JSON.parse(raw);
+                if (data && data.player && data.companies && data.economy) return data;
+                return null;
+            } catch (err) {
+                console.error("Yükleme hatası:", err);
+                return null;
+            }
+        },
+        clear() {
+            try {
+                localStorage.removeItem(this.KEY);
+            } catch (err) {
+                console.error("Silme hatası:", err);
+            }
+        },
+        exportJSON(state) {
+            try {
+                const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `EMPIRE_${state.player.lname}_${state.date.year}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error("Dışa aktarma hatası:", err);
+            }
+        }
+    };
+
+    /**
+     * ============================================================================
+     * 3. ECONOMY MODULE (economy.js mantıksal karşılığı)
+     * Makroekonomik göstergeler ve aylık dalgalanma simülasyonu.
+     * ============================================================================
+     */
+    const EconomyModule = {
+        createInitial(difficultyKey) {
+            const diff = DataModule.DIFFICULTIES[difficultyKey] || DataModule.DIFFICULTIES.normal;
+            return {
+                inflation: 28.0,
+                interestRate: Math.max(12, 32 + diff.interestMod),
+                fxRate: 38.5,
+                gdpGrowth: 3.4,
+                demandIndex: diff.demandMod,
+                energyCostIndex: 1.0,
+                taxRate: 0.22
+            };
+        },
+        updateMonthly(state) {
+            const e = state.economy;
+            e.inflation = +(Math.max(5, Math.min(85, e.inflation + (Math.random() - 0.49) * 1.4))).toFixed(1);
+            e.interestRate = +(Math.max(8, Math.min(60, e.interestRate + (Math.random() - 0.5) * 0.8))).toFixed(1);
+            const monthlyFxDrift = (e.inflation / 100) / 14;
+            e.fxRate = +(Math.max(20, e.fxRate * (1 + monthlyFxDrift + (Math.random() - 0.45) * 0.025))).toFixed(2);
+            e.gdpGrowth = +(Math.max(-5, Math.min(9, e.gdpGrowth + (Math.random() - 0.5) * 0.6))).toFixed(1);
+            e.demandIndex = +(Math.max(0.65, Math.min(1.4, e.demandIndex + (Math.random() - 0.5) * 0.04))).toFixed(2);
+            e.energyCostIndex = +(Math.max(0.75, Math.min(1.85, e.energyCostIndex + (Math.random() - 0.48) * 0.04))).toFixed(2);
+        }
+    };
+
+    /**
+     * ============================================================================
+     * 3.5 COMPETITOR MODULE (AI Rekabet ve Pazar Payı Sistemi)
+     * Her sektör için 2-3 AI rakip şirket ve aylık dinamik kararlar.
+     * ============================================================================
+     */
+    const CompetitorModule = {
+        generateAll() {
+            const list = [];
+            DataModule.SECTORS.forEach(s => {
+                const count = 2 + (Math.random() > 0.5 ? 1 : 0);
+                for (let i = 0; i < count; i++) {
+                    const lname = DataModule.LAST_NAMES[Math.floor(Math.random() * DataModule.LAST_NAMES.length)];
+                    list.push({
+                        id: `ai_${s.id}_${i}`,
+                        name: `${lname} ${s.name.split(" ")[0]}`,
+                        sectorId: s.id,
+                        priceMod: +(0.90 + Math.random() * 0.25).toFixed(2),
+                        marketing: Math.floor(15000 + Math.random() * 45000),
+                        power: 70 + Math.floor(Math.random() * 45),
+                        cash: Math.floor(s.minCapital * (0.8 + Math.random() * 1.2)),
+                        status: "ACTIVE"
+                    });
+                }
+            });
+            return list;
+        },
+        updateMonthly(state) {
+            if (!state.competitors) state.competitors = this.generateAll();
+            state.competitors.forEach(ai => {
+                if (ai.status !== "ACTIVE") return;
+                if (Math.random() < 0.3) {
+                    ai.priceMod = +(Math.max(0.85, Math.min(1.25, ai.priceMod + (Math.random() - 0.5) * 0.08))).toFixed(2);
+                }
+                if (Math.random() < 0.25) {
+                    ai.marketing = Math.max(5000, Math.floor(ai.marketing * (0.9 + Math.random() * 0.25)));
+                }
+                const econEffect = (state.economy.demandIndex - 0.92) * 18;
+                const powerDelta = econEffect + (ai.marketing / 25000) - (ai.priceMod - 1) * 15 + (Math.random() - 0.5) * 6;
+                ai.power = Math.max(15, Math.min(250, ai.power + powerDelta));
+                ai.cash += Math.floor(powerDelta * 12000);
+
+                if (ai.cash < -150000 || ai.power <= 18) {
+                    ai.status = "BANKRUPT";
+                    const sec = DataModule.SECTORS.find(x => x.id === ai.sectorId);
+                    state.news.unshift({
+                        date: `${DataModule.MONTHS[state.date.month]} ${state.date.year}`,
+                        title: `Rakip İflası: ${ai.name}`,
+                        text: `${sec ? sec.name : ''} sektöründeki rakip firma ${ai.name} faaliyetlerini durdurdu.`
+                    });
+                }
+            });
+        },
+        getMarketShare(comp, state) {
+            const activeRivals = (state.competitors || []).filter(ai => ai.sectorId === comp.sectorId && ai.status === "ACTIVE");
+            const playerScore = Math.max(20, (comp.reputation * 0.8 + (comp.marketingBudget / 2000) + comp.branches * 18) / Math.max(0.75, comp.priceMod));
+            let rivalTotal = 0;
+            activeRivals.forEach(ai => {
+                rivalTotal += Math.max(15, ai.power / Math.max(0.75, ai.priceMod));
+            });
+            const total = playerScore + rivalTotal;
+            return total > 0 ? Math.min(85, Math.max(5, (playerScore / total) * 100)) : 50;
+        }
+    };
+
+    /**
+     * ============================================================================
+     * 4. COMPANY MODULE (companies.js mantıksal karşılığı)
+     * Şirket oluşturma, değerleme, finansal hesaplama ve satın alma pazarı.
+     * ============================================================================
+     */
+    const CompanyModule = {
+        create(name, sectorId, icon, color, initialCash, isSubsidiary = false) {
+            const sector = DataModule.SECTORS.find(s => s.id === sectorId) || DataModule.SECTORS[0];
+            return {
+                id: "cmp_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+                name,
+                sectorId: sector.id,
+                sectorName: sector.name,
+                icon,
+                color,
+                founded: null,
+                cash: initialCash,
+                branches: 1,
+                employees: Math.max(3, Math.floor(sector.minCapital / 120000)),
+                empExperience: 50,
+                wageMod: 1.0,
+                priceMod: 1.0,
+                marketingBudget: 15000,
+                reputation: 50,
+                morale: 75,
+                marketShare: 25,
+                bonusMargin: 0,
+                bonusExport: 0,
+                activeInvestments: [],
+                autoManaged: false,
+                managers: [],
+                debt: 0,
+                status: "ACTIVE",
+                isHoldingMember: isSubsidiary,
+                lastReport: {
+                    revenue: 0, cogs: 0, salaries: 0, fixedCosts: 0, marketing: 0,
+                    interest: 0, tax: 0, netProfit: 0
+                },
+                valuation: initialCash
+            };
+        },
+        generateManagersPool(count = 6, qualityBonus = 0) {
+            const pool = [];
+            for (let i = 0; i < count; i++) {
+                const fname = DataModule.FIRST_NAMES[Math.floor(Math.random() * DataModule.FIRST_NAMES.length)];
+                const lname = DataModule.LAST_NAMES[Math.floor(Math.random() * DataModule.LAST_NAMES.length)];
+                const role = DataModule.ROLES[Math.floor(Math.random() * DataModule.ROLES.length)];
+                const skill = Math.min(98, 55 + qualityBonus + Math.floor(Math.random() * 40));
+                const salary = Math.floor((28000 + Math.pow(skill - 40, 1.95) * 45) / 1000) * 1000;
+                const expSector = DataModule.SECTORS[Math.floor(Math.random() * DataModule.SECTORS.length)];
+                pool.push({
+                    id: "mgr_" + Date.now() + "_" + i + "_" + Math.floor(Math.random() * 999),
+                    name: `${fname} ${lname}`,
+                    role,
+                    skill,
+                    loyalty: 60 + Math.floor(Math.random() * 35),
+                    salary,
+                    sectorId: expSector.id,
+                    sectorName: expSector.name,
+                    assignedCompanyId: null
+                });
+            }
+            return pool;
+        },
+        generateAcquisitions(state) {
+            const list = [];
+            for (let i = 0; i < 3; i++) {
+                const sector = DataModule.SECTORS[Math.floor(Math.random() * DataModule.SECTORS.length)];
+                const lname = DataModule.LAST_NAMES[Math.floor(Math.random() * DataModule.LAST_NAMES.length)];
+                const branches = 1 + Math.floor(Math.random() * 4);
+                const employees = branches * (4 + Math.floor(Math.random() * 6));
+                const debt = Math.floor(Math.random() * sector.minCapital * 0.6);
+                const price = Math.floor(sector.minCapital * branches * (0.9 + Math.random() * 0.4));
+                list.push({
+                    id: "acq_" + Date.now() + "_" + i,
+                    name: `${lname} ${sector.name.split(" ")[0]} A.Ş.`,
+                    sectorId: sector.id,
+                    sectorName: sector.name,
+                    branches,
+                    employees,
+                    debt,
+                    price,
+                    reputation: 40 + Math.floor(Math.random() * 45)
+                });
+            }
+            return list;
+        },
+        calculateMonthly(comp, state, allManagers) {
+            if (comp.status !== "ACTIVE") return;
+            const sector = DataModule.SECTORS.find(s => s.id === comp.sectorId);
+            const econ = state.economy;
+            const cityMod = DataModule.CITY_MODS[state.player.city] || { costMod: 1, demandMod: 1 };
+
+            const assigned = allManagers.filter(m => m.assignedCompanyId === comp.id);
+            let managerBonus = 0;
+            let managerSalaries = 0;
+            assigned.forEach(m => {
+                const sectorMatch = m.sectorId === comp.sectorId ? 1.2 : 0.9;
+                managerBonus += ((m.skill - 50) / 100) * 0.18 * sectorMatch;
+                managerSalaries += m.salary;
+            });
+
+            const holdingBonus = state.holding.established ? 0.08 : 0;
+
+            comp.marketShare = CompetitorModule.getMarketShare(comp, state);
+            const marketShareFactor = 0.72 + (comp.marketShare / 100) * 0.75;
+
+            if (comp.wageMod >= 1.1 && comp.morale >= 80) {
+                comp.empExperience = Math.min(100, (comp.empExperience || 50) + 1.2);
+            } else if (comp.wageMod < 0.9 && comp.morale < 55) {
+                comp.empExperience = Math.max(20, (comp.empExperience || 50) - 1.5);
+                if (comp.employees > 2 && Math.random() < 0.25) {
+                    comp.employees--;
+                    state.news.unshift({
+                        date: `${DataModule.MONTHS[state.date.month]} ${state.date.year}`,
+                        title: `Personel Kaybı: ${comp.name}`,
+                        text: `Düşük maaş ve moral nedeniyle 1 çalışan işten ayrıldı.`
+                    });
+                }
+            }
+            const expFactor = 0.85 + ((comp.empExperience || 50) / 100) * 0.30;
+            const moraleFactor = 0.65 + (comp.morale / 100) * 0.45;
+            const priceDemandEffect = Math.max(0.55, 1.35 - (comp.priceMod * 0.35));
+            const repEffect = 0.8 + (comp.reputation / 100) * 0.45;
+            const mktEffect = 1 + Math.min(0.35, comp.marketingBudget / (comp.branches * 120000));
+            const totalExportRatio = Math.min(0.95, sector.exportRatio + (comp.bonusExport || 0));
+            const exportBoost = 1 + (totalExportRatio * ((econ.fxRate / 38.5) - 1) * 0.6);
+
+            const revenue = Math.max(0, Math.floor(
+                comp.employees * sector.baseRevPerEmp * econ.demandIndex * cityMod.demandMod *
+                marketShareFactor * expFactor * moraleFactor * priceDemandEffect *
+                repEffect * mktEffect * exportBoost * (1 + managerBonus + holdingBonus) * comp.priceMod
+            ));
+
+            let investmentCost = 0;
+            comp.activeInvestments = (comp.activeInvestments || []).filter(inv => {
+                investmentCost += inv.monthlyCost;
+                inv.monthsLeft--;
+                if (inv.monthsLeft <= 0) {
+                    const def = DataModule.INVESTMENTS.find(x => x.id === inv.id);
+                    if (def) def.effect(comp);
+                    state.news.unshift({
+                        date: `${DataModule.MONTHS[state.date.month]} ${state.date.year}`,
+                        title: `Yatırım Tamamlandı: ${comp.name}`,
+                        text: `${inv.name} başarıyla sonuçlandı ve kalıcı katkı sağladı.`
+                    });
+                    return false;
+                }
+                return true;
+            });
+
+            const effectiveMargin = Math.min(0.75, sector.margin + (comp.bonusMargin || 0));
+            const cogs = Math.floor(revenue * (1 - effectiveMargin / comp.priceMod));
+            const salaries = Math.floor(comp.employees * sector.baseSalary * cityMod.costMod * comp.wageMod * (1 + (econ.inflation - 28) / 200)) + managerSalaries;
+            const fixedCosts = Math.floor(sector.fixedCost * cityMod.costMod * comp.branches * econ.energyCostIndex);
+            const marketing = comp.marketingBudget + investmentCost;
+            const interestRateEffective = state.holding.established ? Math.max(8, econ.interestRate - 3) : econ.interestRate;
+            const interest = Math.floor(comp.debt * ((interestRateEffective / 100) / 12));
+
+            const operatingProfit = revenue - cogs - salaries - fixedCosts - marketing;
+            const profitBeforeTax = operatingProfit - interest;
+            const tax = profitBeforeTax > 0 ? Math.floor(profitBeforeTax * econ.taxRate) : 0;
+            const netProfit = profitBeforeTax - tax;
+
+            let liquidityHit = 0;
+            const lowMarginStress = effectiveMargin < 0.26 && revenue > 500000 ? 0.10 : 0.04;
+            if (Math.random() < lowMarginStress) {
+                liquidityHit = Math.floor(revenue * 0.08);
+                state.news.unshift({
+                    date: `${DataModule.MONTHS[state.date.month]} ${state.date.year}`,
+                    title: `Nakit Akışı Stresi: ${comp.name}`,
+                    text: `Tahsilat gecikmesi / stok bağlama nedeniyle ${UIModule.fmt(liquidityHit)} geçici nakit çıkışı yaşandı.`
+                });
+            }
+
+            comp.cash += (netProfit - liquidityHit);
+            const wageMoraleDelta = comp.wageMod >= 1.15 ? 3.5 : comp.wageMod >= 1.05 ? 2 : comp.wageMod < 0.9 ? -4.5 : -0.5;
+            comp.morale = Math.max(20, Math.min(100, comp.morale + wageMoraleDelta));
+            comp.reputation = Math.max(10, Math.min(100, comp.reputation + (netProfit > 0 ? 1 : -1.5) + (comp.marketingBudget > 25000 ? 0.5 : 0)));
+
+            const equity = comp.cash - comp.debt + (comp.branches * sector.minCapital * 0.6);
+            const earningsValue = Math.max(0, netProfit * 18);
+            comp.valuation = Math.max(0, Math.floor(equity + earningsValue));
+
+            comp.lastReport = { revenue, cogs, salaries, fixedCosts, marketing, interest, tax, netProfit };
+
+            if (comp.cash < -(sector.minCapital * 0.8 + comp.valuation * 0.4)) {
+                comp.status = "BANKRUPT";
+                state.news.unshift({
+                    date: `${DataModule.MONTHS[state.date.month]} ${state.date.year}`,
+                    title: `${comp.name} İflas Etti!`,
+                    text: `${comp.name}, artan borçlar ve nakit yetersizliği nedeniyle faaliyetlerini durdurdu.`
+                });
+            }
+        }
+    };
+
+    /**
+     * ============================================================================
+     * 5. SIMULATION MODULE (simulation.js mantıksal karşılığı)
+     * Merkezi oyun durumu, zaman ilerletme, kredi, holding ve olay yönetimi.
+     * ============================================================================
+     */
+    const SimulationModule = {
+        state: null,
+
+        initNewGame(config) {
+            const diff = DataModule.DIFFICULTIES[config.difficulty];
+            const sector = DataModule.SECTORS.find(s => s.id === config.sectorId);
+            const eduMod = DataModule.EDUCATION_MODS[config.edu] || DataModule.EDUCATION_MODS["Lisans"];
+            const capitalToCompany = Math.min(diff.startCash, Math.floor(sector.minCapital * 1.1));
+            const personalCash = Math.max(0, diff.startCash - capitalToCompany);
+
+            const firstCompany = CompanyModule.create(
+                config.compName, config.sectorId, config.icon, config.color, capitalToCompany
+            );
+            firstCompany.founded = "Ocak 2027";
+            firstCompany.reputation = Math.min(100, firstCompany.reputation + eduMod.repBonus);
+
+            this.state = {
+                meta: { version: DataModule.VERSION, savedAt: new Date().toISOString() },
+                difficulty: config.difficulty,
+                date: { year: 2027, month: 0 },
+                player: {
+                    fname: config.fname,
+                    lname: config.lname,
+                    age: parseInt(config.age, 10) || 28,
+                    city: config.city,
+                    edu: config.edu,
+                    health: 95,
+                    personalCash: personalCash,
+                    reputation: 50 + eduMod.repBonus
+                },
+                holding: { established: false, name: `${config.lname.toUpperCase()} HOLDİNG`, icon: config.icon, color: config.color },
+                economy: EconomyModule.createInitial(config.difficulty),
+                companies: [firstCompany],
+                competitors: CompetitorModule.generateAll(),
+                managersPool: CompanyModule.generateManagersPool(6, eduMod.mgrQualityBonus),
+                hiredManagers: [],
+                loans: [],
+                acquisitions: [],
+                news: [
+                    { date: "Ocak 2027", title: "Yeni Bir Girişim Başladı", text: `${config.fname} ${config.lname} (${config.edu}), ${config.city} şehrinde ${config.compName} işletmesini kurarak iş dünyasına adım attı.` }
+                ],
+                history: [],
+                activeTab: "overview",
+                selectedCompanyId: firstCompany.id,
+                isGameOver: false
+            };
+            this.state.acquisitions = CompanyModule.generateAcquisitions(this.state);
+            StorageModule.save(this.state);
+        },
+
+        getTotals() {
+            let totalCash = this.state.player.personalCash;
+            let totalDebt = this.state.loans.reduce((sum, l) => sum + l.remaining, 0);
+            let totalVal = 0;
+            let totalEmployees = 0;
+            let totalRev = 0;
+            let totalProfit = 0;
+            let activeCompanies = 0;
+
+            this.state.companies.forEach(c => {
+                if (c.status === "ACTIVE") {
+                    activeCompanies++;
+                    totalCash += c.cash;
+                    totalDebt += c.debt;
+                    totalVal += c.valuation;
+                    totalEmployees += c.employees;
+                    totalRev += c.lastReport.revenue;
+                    totalProfit += c.lastReport.netProfit;
+                }
+            });
+
+            const netWorth = Math.floor(this.state.player.personalCash + totalVal - this.state.loans.reduce((s, l) => s + l.remaining, 0));
+            return { totalCash, totalDebt, totalVal, totalEmployees, totalRev, totalProfit, activeCompanies, netWorth };
+        },
+
+        getCareerTitle(netWorth) {
+            let title = DataModule.CAREER_TITLES[0].title;
+            for (const t of DataModule.CAREER_TITLES) {
+                if (netWorth >= t.minNetWorth) title = t.title;
+            }
+            return title;
+        },
+
+        advanceMonth() {
+            if (this.state.isGameOver) return;
+
+            this.state.date.month++;
+            if (this.state.date.month > 11) {
+                this.state.date.month = 0;
+                this.state.date.year++;
+                this.state.player.age++;
+                if (this.state.player.age > 55) {
+                    this.state.player.health = Math.max(0, this.state.player.health - (Math.floor(Math.random() * 4) + 1));
+                }
+            }
+
+            EconomyModule.updateMonthly(this.state);
+            CompetitorModule.updateMonthly(this.state);
+            this.state.companies.forEach(c => CompanyModule.calculateMonthly(c, this.state, this.state.hiredManagers));
+
+            this.state.loans = this.state.loans.filter(loan => {
+                if (this.state.player.personalCash >= loan.monthlyPayment) {
+                    this.state.player.personalCash -= loan.monthlyPayment;
+                } else {
+                    const richest = [...this.state.companies].filter(c => c.status === "ACTIVE").sort((a, b) => b.cash - a.cash)[0];
+                    if (richest) richest.cash -= loan.monthlyPayment;
+                    else this.state.player.personalCash -= loan.monthlyPayment;
+                }
+                loan.remaining = Math.max(0, loan.remaining - loan.principalPayment);
+                loan.monthsLeft--;
+                return loan.monthsLeft > 0;
+            });
+
+            if (this.state.date.month % 3 === 0) {
+                const eduMod = DataModule.EDUCATION_MODS[this.state.player.edu] || { mgrQualityBonus: 0 };
+                this.state.managersPool = CompanyModule.generateManagersPool(6, eduMod.mgrQualityBonus);
+                this.state.acquisitions = CompanyModule.generateAcquisitions(this.state);
+                const diff = DataModule.DIFFICULTIES[this.state.difficulty];
+                if (Math.random() < (0.45 + diff.crisisChance)) {
+                    const ev = DataModule.EVENTS[Math.floor(Math.random() * DataModule.EVENTS.length)];
+                    const msg = ev.effect(this.state);
+                    this.state.news.unshift({
+                        date: `${DataModule.MONTHS[this.state.date.month]} ${this.state.date.year}`,
+                        title: ev.title,
+                        text: `${ev.desc} (${msg})`
+                    });
+                    UIModule.showModal(ev.title, `<p>${ev.desc}</p><p class="text-gold-400 font-semibold mt-2">${msg}</p>`, [{ label: "Anlaşıldı", cls: "btn-gold" }]);
+                }
+                const activeComps = this.state.companies.filter(c => c.status === "ACTIVE");
+                if (activeComps.length > 0 && Math.random() < 0.35) {
+                    const target = activeComps[Math.floor(Math.random() * activeComps.length)];
+                    const sRisk = DataModule.SECTOR_RISKS[target.sectorId];
+                    if (sRisk) {
+                        const hit = Math.floor(Math.max(40000, target.lastReport.revenue * sRisk.cashHit));
+                        target.cash -= hit;
+                        target.reputation = Math.max(10, target.reputation - sRisk.repHit);
+                        if (sRisk.empHit && target.employees > 2) target.employees -= sRisk.empHit;
+                        this.state.news.unshift({
+                            date: `${DataModule.MONTHS[this.state.date.month]} ${this.state.date.year}`,
+                            title: `Sektör Riski (${target.name}): ${sRisk.title}`,
+                            text: `${sRisk.text} Etki: -${UIModule.fmt(hit)} nakit, -${sRisk.repHit} itibar.`
+                        });
+                    }
+                }
+            }
+
+            const totals = this.getTotals();
+            this.state.history.push({
+                label: `${DataModule.MONTHS[this.state.date.month].slice(0, 3)} ${String(this.state.date.year).slice(2)}`,
+                netWorth: totals.netWorth,
+                totalRev: totals.totalRev,
+                totalProfit: totals.totalProfit
+            });
+            if (this.state.history.length > 36) this.state.history.shift();
+
+            if (this.state.player.health <= 0 || this.state.player.age >= 95) {
+                this.state.isGameOver = true;
+                UIModule.showModal(
+                    "Bir Ömrün Sonu",
+                    `<p>${this.state.player.fname} ${this.state.player.lname}, ${this.state.player.age} yaşında hayata gözlerini yumdu.</p>
+                     <p class="mt-2">Toplam Servet: <strong class="text-gold-400">${UIModule.fmt(totals.netWorth)}</strong></p>
+                     <p>Aktif Şirket Sayısı: <strong>${totals.activeCompanies}</strong></p>`,
+                    [{ label: "Yeni Kariyer Başlat", cls: "btn-gold", action: () => { StorageModule.clear(); location.reload(); } }]
+                );
+            }
+
+            StorageModule.save(this.state);
+            UIModule.render();
+        }
+    };
+
+    /**
+     * ============================================================================
+     * 6. UI MODULE (ui.js mantıksal karşılığı)
+     * Tüm ekranların, grafiklerin (SVG), formların ve modalların çizimi.
+     * ============================================================================
+     */
+    const UIModule = {
+        fmt(num) {
+            return new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 }).format(Math.floor(num)) + " ₺";
+        },
+
+        showModal(title, htmlBody, buttons = []) {
+            document.getElementById("modal-title").textContent = title;
+            document.getElementById("modal-body").innerHTML = htmlBody;
+            const actions = document.getElementById("modal-actions");
+            actions.innerHTML = "";
+            if (buttons.length === 0) buttons = [{ label: "Kapat", cls: "btn-outline" }];
+            buttons.forEach(b => {
+                const btn = document.createElement("button");
+                btn.className = `${b.cls || "btn-outline"} px-4 py-2 rounded-lg text-sm`;
+                btn.textContent = b.label;
+                btn.onclick = () => {
+                    this.closeModal();
+                    if (b.action) b.action();
+                };
+                actions.appendChild(btn);
+            });
+            document.getElementById("modal-overlay").classList.remove("hidden");
+        },
+
+        closeModal() {
+            document.getElementById("modal-overlay").classList.add("hidden");
+        },
+
+        initSetupScreen() {
+            const sectorSel = document.getElementById("setup-sector");
+            sectorSel.innerHTML = DataModule.SECTORS.slice(0, 4).map(s =>
+                `<option value="${s.id}">${s.name} (Min: ${this.fmt(s.minCapital)})</option>`
+            ).join("");
+            this.updateSetupPreview();
+
+            const saved = StorageModule.load();
+            if (saved) {
+                const btnLoad = document.getElementById("btn-load-saved");
+                btnLoad.classList.remove("hidden");
+                btnLoad.onclick = () => {
+                    SimulationModule.state = saved;
+                    this.enterGame();
+                };
+            }
+
+            document.getElementById("btn-start-game").onclick = () => {
+                const fname = document.getElementById("setup-fname").value.trim() || "Ahmet";
+                const lname = document.getElementById("setup-lname").value.trim() || "Yılmaz";
+                const compName = document.getElementById("setup-comp-name").value.trim() || `${lname} Ticaret`;
+                SimulationModule.initNewGame({
+                    fname, lname, compName,
+                    age: document.getElementById("setup-age").value,
+                    city: document.getElementById("setup-city").value,
+                    edu: document.getElementById("setup-edu").value,
+                    difficulty: document.getElementById("setup-diff").value,
+                    sectorId: document.getElementById("setup-sector").value,
+                    icon: document.getElementById("setup-icon").value,
+                    color: document.getElementById("setup-color").value
+                });
+                this.enterGame();
+            };
+
+            document.getElementById("setup-import-file").onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (data && data.player && data.companies) {
+                            SimulationModule.state = data;
+                            StorageModule.save(data);
+                            this.enterGame();
+                        } else {
+                            this.showModal("Hata", "Geçersiz kayıt dosyası.");
+                        }
+                    } catch {
+                        this.showModal("Hata", "JSON dosyası okunamadı.");
+                    }
+                };
+                reader.readAsText(file);
+            };
+        },
+
+        updateSetupPreview() {
+            const icon = document.getElementById("setup-icon").value;
+            const color = document.getElementById("setup-color").value;
+            const diffKey = document.getElementById("setup-diff").value;
+            const sectorId = document.getElementById("setup-sector").value;
+            const diff = DataModule.DIFFICULTIES[diffKey];
+            const sector = DataModule.SECTORS.find(s => s.id === sectorId) || DataModule.SECTORS[0];
+
+            document.getElementById("setup-emblem-preview").innerHTML = DataModule.getEmblemSVG(icon, color, 28);
+            const capToComp = Math.min(diff.startCash, Math.floor(sector.minCapital * 1.1));
+            const personal = Math.max(0, diff.startCash - capToComp);
+            document.getElementById("setup-capital-info").innerHTML =
+                `Toplam Sermaye: <strong class="text-gold-400">${this.fmt(diff.startCash)}</strong><br>` +
+                `Şirkete Aktarılacak: <strong>${this.fmt(capToComp)}</strong> • Kişisel Nakit: <strong>${this.fmt(personal)}</strong>`;
+        },
+
+        enterGame() {
+            document.getElementById("setup-screen").classList.add("hidden");
+            document.getElementById("game-screen").classList.remove("hidden");
+            this.render();
+        },
+
+        render() {
+            const st = SimulationModule.state;
+            const totals = SimulationModule.getTotals();
+
+            document.getElementById("hdr-player-name").textContent = `${st.player.fname} ${st.player.lname}`;
+            document.getElementById("hdr-title").textContent = SimulationModule.getCareerTitle(totals.netWorth);
+            document.getElementById("hdr-date").textContent = `${DataModule.MONTHS[st.date.month]} ${st.date.year}`;
+            document.getElementById("hdr-age").textContent = `${st.player.age} Yaş`;
+            document.getElementById("hdr-health").textContent = `Sağlık: %${st.player.health}`;
+            document.getElementById("hdr-cash").textContent = this.fmt(totals.totalCash);
+            document.getElementById("hdr-networth").textContent = this.fmt(totals.netWorth);
+            document.getElementById("hdr-debt").textContent = this.fmt(totals.totalDebt);
+            document.getElementById("hdr-counts").textContent = `${totals.activeCompanies} / ${totals.totalEmployees}`;
+
+            const tabs = [
+                { id: "overview",     label: "Genel Bakış" },
+                { id: "companies",    label: "Şirketlerim" },
+                { id: "new_company",  label: "Yeni Şirket Kur" },
+                { id: "managers",     label: "Yönetim Kadrosu" },
+                { id: "acquisitions", label: "Satın Alma (M&A)" },
+                { id: "competitors",  label: "Rakipler" },
+                { id: "bank",         label: "Banka ve Krediler" },
+                { id: "holding",      label: "Holding Merkezi" },
+                { id: "economy",      label: "Ekonomi & Haberler" }
+            ];
+            document.getElementById("nav-menu").innerHTML = tabs.map(t =>
+                `<button onclick="UIModule.switchTab('${t.id}')" class="w-full text-left px-3 py-2.5 rounded-lg transition ${st.activeTab === t.id ? 'tab-active font-semibold' : 'text-slate-300 hover:bg-navy-800'}">${t.label}</button>`
+            ).join("");
+
+            const main = document.getElementById("main-content");
+            switch (st.activeTab) {
+                case "overview":     main.innerHTML = this.renderOverview(st, totals); break;
+                case "companies":    main.innerHTML = this.renderCompanies(st); break;
+                case "new_company":  main.innerHTML = this.renderNewCompany(st); break;
+                case "managers":     main.innerHTML = this.renderManagers(st); break;
+                case "acquisitions": main.innerHTML = this.renderAcquisitions(st); break;
+                case "competitors":  main.innerHTML = this.renderCompetitors(st); break;
+                case "bank":         main.innerHTML = this.renderBank(st); break;
+                case "holding":      main.innerHTML = this.renderHolding(st, totals); break;
+                case "economy":      main.innerHTML = this.renderEconomy(st); break;
+            }
+        },
+
+        switchTab(tabId) {
+            SimulationModule.state.activeTab = tabId;
+            document.getElementById("sidebar").classList.add("-translate-x-full");
+            this.render();
+        },
+
+        renderMiniChart(history) {
+            if (history.length < 2) return `<div class="h-32 flex items-center justify-center text-xs text-slate-500">Grafik verisi için birkaç ay ilerleyin...</div>`;
+            const w = 600, h = 120, pad = 10;
+            const vals = history.map(x => x.netWorth);
+            const min = Math.min(...vals), max = Math.max(...vals);
+            const range = Math.max(1, max - min);
+            const pts = history.map((d, i) => {
+                const x = pad + (i / (history.length - 1)) * (w - pad * 2);
+                const y = h - pad - ((d.netWorth - min) / range) * (h - pad * 2);
+                return `${x},${y}`;
+            }).join(" ");
+            return `
+                <svg viewBox="0 0 ${w} ${h}" class="w-full h-32">
+                    <polyline fill="none" stroke="#d4a238" stroke-width="2.5" points="${pts}" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                    <span>${history[0].label}</span>
+                    <span>Net Servet Gelişimi</span>
+                    <span>${history[history.length - 1].label}</span>
+                </div>
+            `;
+        },
+
+        renderOverview(st, totals) {
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h2 class="text-xl font-bold text-white">Genel Bakış</h2>
+                        <span class="text-xs text-slate-400">Başlangıç Şehri: ${st.player.city} • Eğitim: ${st.player.edu}</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="card p-4">
+                            <span class="text-xs text-slate-400">Net Servet</span>
+                            <div class="text-lg sm:text-xl font-bold text-gold-400 mt-1">${this.fmt(totals.netWorth)}</div>
+                        </div>
+                        <div class="card p-4">
+                            <span class="text-xs text-slate-400">Kişisel Nakit</span>
+                            <div class="text-lg sm:text-xl font-bold text-emerald-400 mt-1">${this.fmt(st.player.personalCash)}</div>
+                        </div>
+                        <div class="card p-4">
+                            <span class="text-xs text-slate-400">Son Aylık Ciro</span>
+                            <div class="text-lg sm:text-xl font-bold text-white mt-1">${this.fmt(totals.totalRev)}</div>
+                        </div>
+                        <div class="card p-4">
+                            <span class="text-xs text-slate-400">Son Aylık Net Kâr</span>
+                            <div class="text-lg sm:text-xl font-bold ${totals.totalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-1">${this.fmt(totals.totalProfit)}</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="card p-5 lg:col-span-2">
+                            <h3 class="text-sm font-semibold text-white mb-3">Servet Grafiği</h3>
+                            ${this.renderMiniChart(st.history)}
+                        </div>
+                        <div class="card p-5">
+                            <h3 class="text-sm font-semibold text-white mb-3">Son Haberler</h3>
+                            <div class="space-y-3 text-xs">
+                                ${st.news.slice(0, 4).map(n => `
+                                    <div class="border-l-2 border-gold-500 pl-3">
+                                        <div class="text-slate-400 text-[10px]">${n.date}</div>
+                                        <div class="font-semibold text-slate-200">${n.title}</div>
+                                        <div class="text-slate-400 mt-0.5">${n.text}</div>
+                                    </div>
+                                `).join("")}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card p-5">
+                        <h3 class="text-sm font-semibold text-white mb-3">Şirketler Özeti</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="text-slate-400 border-b border-navy-700">
+                                    <tr><th class="pb-2">Şirket</th><th class="pb-2">Sektör</th><th class="pb-2">Şube/Çalışan</th><th class="pb-2">Nakit</th><th class="pb-2">Aylık Kâr</th><th class="pb-2">Durum</th></tr>
+                                </thead>
+                                <tbody class="divide-y divide-navy-800">
+                                    ${st.companies.map(c => `
+                                        <tr>
+                                            <td class="py-2.5 flex items-center gap-2 font-medium text-white">${DataModule.getEmblemSVG(c.icon, c.color, 20)} ${c.name}</td>
+                                            <td class="py-2.5 text-slate-400">${c.sectorName}</td>
+                                            <td class="py-2.5">${c.branches} / ${c.employees}</td>
+                                            <td class="py-2.5 ${c.cash >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${this.fmt(c.cash)}</td>
+                                            <td class="py-2.5 ${c.lastReport.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${this.fmt(c.lastReport.netProfit)}</td>
+                                            <td class="py-2.5"><span class="px-2 py-0.5 rounded text-[10px] ${c.status === 'ACTIVE' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">${c.status === 'ACTIVE' ? 'Aktif' : 'İflas'}</span></td>
+                                        </tr>
+                                    `).join("")}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        },
+
+        renderCompanies(st) {
+            const comp = st.companies.find(c => c.id === st.selectedCompanyId) || st.companies[0];
+            if (!comp) return `<p>Henüz şirketiniz yok.</p>`;
+            const sector = DataModule.SECTORS.find(s => s.id === comp.sectorId);
+            const r = comp.lastReport;
+            const branchCost = Math.floor(sector.minCapital * 0.75);
+            const assignedMgrs = st.hiredManagers.filter(m => m.assignedCompanyId === comp.id);
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-wrap items-center gap-2">
+                        ${st.companies.map(c => `
+                            <button onclick="SimulationModule.state.selectedCompanyId='${c.id}'; UIModule.render();" class="px-3 py-1.5 rounded-lg text-xs flex items-center gap-2 border ${c.id === comp.id ? 'border-gold-500 bg-gold-500/10 text-gold-400' : 'border-navy-700 bg-navy-900 text-slate-300'}">
+                                ${DataModule.getEmblemSVG(c.icon, c.color, 16)} ${c.name}
+                            </button>
+                        `).join("")}
+                    </div>
+
+                    <div class="card p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-navy-700 pb-4 mb-5">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2 rounded-xl bg-navy-800 border border-navy-700">${DataModule.getEmblemSVG(comp.icon, comp.color, 36)}</div>
+                                <div>
+                                    <h2 class="text-xl font-bold text-white">${comp.name}</h2>
+                                    <p class="text-xs text-slate-400">${comp.sectorName} • Kuruluş: ${comp.founded} • Şirket Değeri: <strong class="text-gold-400">${this.fmt(comp.valuation)}</strong></p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded text-xs font-semibold ${comp.status === 'ACTIVE' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">
+                                ${comp.status === 'ACTIVE' ? 'FAALİYETTE' : 'İFLAS ETTİ'}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                            <div class="bg-navy-950 p-3 rounded-lg border border-navy-800"><span class="text-xs text-slate-400">Şirket Kasası</span><div class="font-bold text-lg ${comp.cash >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${this.fmt(comp.cash)}</div></div>
+                            <div class="bg-navy-950 p-3 rounded-lg border border-navy-800"><span class="text-xs text-slate-400">Şube / Çalışan / Tecrübe</span><div class="font-bold text-sm sm:text-base text-white mt-1">${comp.branches} / ${comp.employees} / %${Math.round(comp.empExperience || 50)}</div></div>
+                            <div class="bg-navy-950 p-3 rounded-lg border border-navy-800"><span class="text-xs text-slate-400">İtibar / Moral</span><div class="font-bold text-lg text-gold-400">%${Math.floor(comp.reputation)} / %${Math.floor(comp.morale)}</div></div>
+                            <div class="bg-navy-950 p-3 rounded-lg border border-navy-800"><span class="text-xs text-slate-400">Pazar Payı</span><div class="font-bold text-lg text-sky-400">%${(comp.marketShare || 25).toFixed(1)}</div></div>
+                        </div>
+
+                        ${comp.status === 'ACTIVE' ? `
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <h3 class="text-sm font-semibold text-gold-400">Operasyon & Personel Yönetimi</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="UIModule.actionHireEmp('${comp.id}', 1)" class="btn-outline px-3 py-2 rounded-lg text-xs">+1 Personel Al</button>
+                                    <button onclick="UIModule.actionHireEmp('${comp.id}', -1)" class="btn-outline px-3 py-2 rounded-lg text-xs">-1 Personel Çıkar</button>
+                                    <button onclick="UIModule.actionOpenBranch('${comp.id}', ${branchCost})" class="btn-gold px-3 py-2 rounded-lg text-xs">Yeni Şube Aç (${this.fmt(branchCost)})</button>
+                                </div>
+                                <div class="space-y-3 pt-2 text-xs">
+                                    <div>
+                                        <div class="flex justify-between mb-1"><span class="text-slate-400">Fiyatlandırma Çarpanı</span><span class="text-white">%${Math.round(comp.priceMod * 100)}</span></div>
+                                        <input type="range" min="0.8" max="1.35" step="0.05" value="${comp.priceMod}" class="w-full" onchange="UIModule.updateCompField('${comp.id}','priceMod', parseFloat(this.value))">
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-1"><span class="text-slate-400">Maaş Politikası</span><span class="text-white">%${Math.round(comp.wageMod * 100)}</span></div>
+                                        <input type="range" min="0.8" max="1.4" step="0.05" value="${comp.wageMod}" class="w-full" onchange="UIModule.updateCompField('${comp.id}','wageMod', parseFloat(this.value))">
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-1"><span class="text-slate-400">Aylık Pazarlama Bütçesi</span><span class="text-white">${this.fmt(comp.marketingBudget)}</span></div>
+                                        <input type="range" min="0" max="250000" step="5000" value="${comp.marketingBudget}" class="w-full" onchange="UIModule.updateCompField('${comp.id}','marketingBudget', parseInt(this.value,10))">
+                                    </div>
+                                </div>
+                                <div class="pt-3 border-t border-navy-800 flex flex-wrap gap-2">
+                                    <button onclick="UIModule.actionTransferCash('${comp.id}', 'in')" class="btn-outline px-3 py-1.5 rounded text-xs">Kişisel -> Şirkete Sermaye (100K)</button>
+                                    <button onclick="UIModule.actionTransferCash('${comp.id}', 'out')" class="btn-outline px-3 py-1.5 rounded text-xs">Şirket -> Kişisel Kâr Payı (100K)</button>
+                                </div>
+                                <div class="pt-3 border-t border-navy-800 space-y-2">
+                                    <h4 class="text-xs font-semibold text-gold-400">Uzun Vadeli Yatırımlar (12-24 Ay)</h4>
+                                    <div class="flex flex-wrap gap-2">
+                                        ${DataModule.INVESTMENTS.map(inv => {
+                                            const active = (comp.activeInvestments || []).find(a => a.id === inv.id);
+                                            return `<button onclick="UIModule.actionStartInvestment('${comp.id}', '${inv.id}')" ${active ? 'disabled' : ''} class="btn-outline px-2.5 py-1.5 rounded text-[11px] ${active ? 'opacity-50' : ''}" title="${inv.desc}">${inv.name} ${active ? `(${active.monthsLeft} ay)` : `(${this.fmt(inv.monthlyCost)}/ay)`}</button>`;
+                                        }).join("")}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-navy-950 p-4 rounded-lg border border-navy-800 space-y-2 text-xs">
+                                <h3 class="text-sm font-semibold text-white mb-3">Aylık Gelir Tablosu (P&L)</h3>
+                                <div class="flex justify-between"><span class="text-slate-400">Satış Gelirleri (Ciro)</span><span class="font-semibold text-emerald-400">${this.fmt(r.revenue)}</span></div>
+                                <div class="flex justify-between"><span class="text-slate-400">Satılan Mal/Hizmet Maliyeti</span><span class="text-rose-400">-${this.fmt(r.cogs)}</span></div>
+                                <div class="flex justify-between"><span class="text-slate-400">Personel & Yönetici Maaşları</span><span class="text-rose-400">-${this.fmt(r.salaries)}</span></div>
+                                <div class="flex justify-between"><span class="text-slate-400">Sabit & Enerji Giderleri</span><span class="text-rose-400">-${this.fmt(r.fixedCosts)}</span></div>
+                                <div class="flex justify-between"><span class="text-slate-400">Pazarlama & Yatırım</span><span class="text-rose-400">-${this.fmt(r.marketing)}</span></div>
+                                <div class="flex justify-between"><span class="text-slate-400">Faiz Gideri</span><span class="text-rose-400">-${this.fmt(r.interest)}</span></div>
+                                <div class="flex justify-between"><span class="text-slate-400">Kurumlar Vergisi</span><span class="text-rose-400">-${this.fmt(r.tax)}</span></div>
+                                <div class="flex justify-between pt-2 mt-2 border-t border-navy-700 font-bold text-sm">
+                                    <span>Net Kâr / Zarar</span>
+                                    <span class="${r.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${this.fmt(r.netProfit)}</span>
+                                </div>
+                                ${assignedMgrs.length > 0 ? `<div class="pt-3 mt-2 border-t border-navy-800 text-[11px] text-slate-400"><span class="text-gold-400 font-semibold">Atanmış Yöneticiler:</span> ${assignedMgrs.map(m => `${m.name} (${m.role})`).join(", ")}</div>` : ''}
+                            </div>
+                        </div>
+                        ` : `<p class="text-rose-400 text-sm">Bu şirket iflas ettiği için operasyonlar durdurulmuştur.</p>`}
+                    </div>
+                </div>
+            `;
+        },
+
+        renderNewCompany(st) {
+            return `
+                <div class="max-w-2xl card p-6 space-y-4">
+                    <h2 class="text-xl font-bold text-white">Yeni Şirket Kur</h2>
+                    <p class="text-xs text-slate-400">Kişisel Nakit: <strong class="text-emerald-400">${this.fmt(st.player.personalCash)}</strong></p>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Şirket Adı</label>
+                        <input id="nc-name" type="text" placeholder="Örn: ${st.player.lname} Enerji A.Ş." class="w-full text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Sektör Seçimi</label>
+                        <select id="nc-sector" class="w-full text-sm">
+                            ${DataModule.SECTORS.map(s => `<option value="${s.id}">${s.name} — ${s.category} (Gerekli: ${this.fmt(s.minCapital)})</option>`).join("")}
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Amblem</label>
+                            <select id="nc-icon" class="w-full text-sm">
+                                <option value="diamond">Elmas</option>
+                                <option value="hexagon">Altıgen</option>
+                                <option value="circle">Çember</option>
+                                <option value="shield">Kalkan</option>
+                                <option value="bars">Yükseliş</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Renk</label>
+                            <input id="nc-color" type="color" value="#d4a238" class="w-full h-10 p-1">
+                        </div>
+                    </div>
+                    <button onclick="UIModule.actionCreateCompany()" class="btn-gold px-6 py-2.5 rounded-lg text-sm">Şirketi Kur</button>
+                </div>
+            `;
+        },
+
+        renderManagers(st) {
+            const activeComps = st.companies.filter(c => c.status === "ACTIVE");
+            return `
+                <div class="space-y-6">
+                    <h2 class="text-xl font-bold text-white">Profesyonel Yönetim Kadrosu</h2>
+                    <div class="card p-5">
+                        <h3 class="text-sm font-semibold text-gold-400 mb-3">Mevcut Yöneticileriniz (${st.hiredManagers.length})</h3>
+                        ${st.hiredManagers.length === 0 ? `<p class="text-xs text-slate-400">Henüz işe alınmış profesyonel yönetici yok.</p>` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            ${st.hiredManagers.map(m => `
+                                <div class="bg-navy-950 p-3 rounded-lg border border-navy-800 text-xs flex flex-col gap-2">
+                                    <div class="flex justify-between">
+                                        <span class="font-bold text-white">${m.name} <span class="text-gold-400 font-normal">(${m.role})</span></span>
+                                        <span class="text-emerald-400">Puan: ${m.skill}/100</span>
+                                    </div>
+                                    <div class="text-slate-400">Uzmanlık: ${m.sectorName} • Maaş: ${this.fmt(m.salary)}/ay</div>
+                                    <div class="flex items-center gap-2 mt-1">
+                                        <select class="text-xs py-1 flex-1" onchange="UIModule.actionAssignManager('${m.id}', this.value)">
+                                            <option value="">Atanmadı</option>
+                                            ${activeComps.map(c => `<option value="${c.id}" ${m.assignedCompanyId === c.id ? 'selected' : ''}>${c.name}</option>`).join("")}
+                                        </select>
+                                        <button onclick="UIModule.actionFireManager('${m.id}')" class="btn-outline px-2.5 py-1 rounded text-rose-400 border-rose-500/30">Çıkar</button>
+                                    </div>
+                                </div>
+                            `).join("")}
+                        </div>`}
+                    </div>
+
+                    <div class="card p-5">
+                        <h3 class="text-sm font-semibold text-white mb-3">İşe Alım Havuzu (Her Çeyrek Yenilenir)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${st.managersPool.map(m => `
+                                <div class="bg-navy-950 p-4 rounded-lg border border-navy-800 text-xs space-y-2">
+                                    <div class="font-bold text-white text-sm">${m.name}</div>
+                                    <div class="text-gold-400">${m.role}</div>
+                                    <div class="text-slate-400">Sektör: ${m.sectorName}</div>
+                                    <div class="flex justify-between pt-1">
+                                        <span>Başarı Puanı: <strong class="text-emerald-400">${m.skill}</strong></span>
+                                        <span>Maaş: <strong>${this.fmt(m.salary)}</strong></span>
+                                    </div>
+                                    <button onclick="UIModule.actionHireManager('${m.id}')" class="w-full btn-gold py-2 rounded mt-2">İşe Al</button>
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>
+                </div>
+            `;
+        },
+
+        renderAcquisitions(st) {
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Şirket Satın Alma (M&A)</h2>
+                        <p class="text-xs text-slate-400 mt-1">Kişisel Nakit: <strong class="text-emerald-400">${this.fmt(st.player.personalCash)}</strong> • Piyasadaki satılık işletmeler her çeyrek güncellenir.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        ${st.acquisitions.map(a => `
+                            <div class="card p-5 flex flex-col justify-between space-y-4">
+                                <div class="space-y-1.5 text-xs">
+                                    <h3 class="text-base font-bold text-white">${a.name}</h3>
+                                    <div class="text-gold-400">${a.sectorName}</div>
+                                    <div class="pt-2 space-y-1 text-slate-300">
+                                        <div>Şube: <strong>${a.branches}</strong> • Çalışan: <strong>${a.employees}</strong></div>
+                                        <div>İtibar: <strong>%${a.reputation}</strong></div>
+                                        <div>Mevcut Borç: <strong class="text-rose-400">${this.fmt(a.debt)}</strong></div>
+                                    </div>
+                                </div>
+                                <div class="pt-3 border-t border-navy-700">
+                                    <div class="text-sm font-bold text-emerald-400 mb-2">Satış Fiyatı: ${this.fmt(a.price)}</div>
+                                    <button onclick="UIModule.actionBuyAcquisition('${a.id}')" class="w-full btn-gold py-2 rounded-lg text-xs">Satın Al</button>
+                                </div>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            `;
+        },
+
+        renderCompetitors(st) {
+            const comps = st.competitors || [];
+            const activeCount = comps.filter(c => c.status === "ACTIVE").length;
+            const bankruptCount = comps.length - activeCount;
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-xl font-bold text-white">Piyasa & AI Rakipler</h2>
+                            <p class="text-xs text-slate-400 mt-1">Aktif Rakip: <strong class="text-emerald-400">${activeCount}</strong> • İflas Eden: <strong class="text-rose-400">${bankruptCount}</strong></p>
+                        </div>
+                    </div>
+                    <div class="card p-5 overflow-x-auto">
+                        <table class="w-full text-xs text-left">
+                            <thead class="text-slate-400 border-b border-navy-700">
+                                <tr>
+                                    <th class="pb-2">Rakip Şirket</th>
+                                    <th class="pb-2">Sektör</th>
+                                    <th class="pb-2">Fiyat Politikası</th>
+                                    <th class="pb-2">Pazarlama</th>
+                                    <th class="pb-2">Pazar Gücü</th>
+                                    <th class="pb-2">Tahmini Nakit</th>
+                                    <th class="pb-2">Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-navy-800">
+                                ${comps.map(ai => {
+                                    const sec = DataModule.SECTORS.find(s => s.id === ai.sectorId);
+                                    return `
+                                    <tr>
+                                        <td class="py-2.5 font-semibold text-white">${ai.name}</td>
+                                        <td class="py-2.5 text-slate-400">${sec ? sec.name : ai.sectorId}</td>
+                                        <td class="py-2.5">%${Math.round(ai.priceMod * 100)}</td>
+                                        <td class="py-2.5">${this.fmt(ai.marketing)}</td>
+                                        <td class="py-2.5 text-sky-400 font-semibold">${Math.round(ai.power)}</td>
+                                        <td class="py-2.5 ${ai.cash >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${this.fmt(ai.cash)}</td>
+                                        <td class="py-2.5"><span class="px-2 py-0.5 rounded text-[10px] ${ai.status === 'ACTIVE' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">${ai.status === 'ACTIVE' ? 'Aktif' : 'İflas'}</span></td>
+                                    </tr>`;
+                                }).join("")}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        },
+
+        renderHolding(st, totals) {
+            if (!st.holding.established) {
+                const canCreate = totals.activeCompanies >= DataModule.HOLDING_REQ_COMPANIES && totals.netWorth >= DataModule.HOLDING_REQ_CASH;
+                return `
+                    <div class="max-w-xl card p-6 space-y-4">
+                        <h2 class="text-xl font-bold text-white">Holding Kuruluşu</h2>
+                        <p class="text-xs text-slate-400 leading-relaxed">Tüm şirketlerinizi tek bir çatı altında toplamak için holding kurabilirsiniz.</p>
+                        <div class="text-xs space-y-1 bg-navy-950 p-4 rounded-lg border border-navy-800">
+                            <div>• Minimum Aktif Şirket: <strong>${DataModule.HOLDING_REQ_COMPANIES}</strong> (Mevcut: ${totals.activeCompanies})</div>
+                            <div>• Minimum Net Servet: <strong>${this.fmt(DataModule.HOLDING_REQ_CASH)}</strong> (Mevcut: ${this.fmt(totals.netWorth)})</div>
+                        </div>
+                        <input id="holding-name-input" type="text" value="${st.holding.name}" class="w-full text-sm">
+                        <button onclick="UIModule.actionCreateHolding()" ${canCreate ? '' : 'disabled'} class="btn-gold px-6 py-2.5 rounded-lg text-sm">Holdingi Kur</button>
+                    </div>
+                `;
+            }
+            return `
+                <div class="space-y-6">
+                    <div class="card p-6 space-y-4">
+                        <div class="flex items-center gap-4 border-b border-navy-700 pb-4">
+                            ${DataModule.getEmblemSVG(st.holding.icon, st.holding.color, 44)}
+                            <div>
+                                <h2 class="text-2xl font-bold text-gold-400">${st.holding.name}</h2>
+                                <p class="text-xs text-slate-400">Yönetim Kurulu Başkanı: ${st.player.fname} ${st.player.lname}</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+                            <div class="bg-navy-950 p-3 rounded border border-navy-800"><span class="text-slate-400">Grup Değeri</span><div class="font-bold text-lg text-white mt-1">${this.fmt(totals.totalVal)}</div></div>
+                            <div class="bg-navy-950 p-3 rounded border border-navy-800"><span class="text-slate-400">Bağlı Şirket</span><div class="font-bold text-lg text-gold-400 mt-1">${totals.activeCompanies}</div></div>
+                            <div class="bg-navy-950 p-3 rounded border border-navy-800"><span class="text-slate-400">Toplam İstihdam</span><div class="font-bold text-lg text-white mt-1">${totals.totalEmployees}</div></div>
+                            <div class="bg-navy-950 p-3 rounded border border-navy-800"><span class="text-slate-400">Aylık Grup Cirosu</span><div class="font-bold text-lg text-emerald-400 mt-1">${this.fmt(totals.totalRev)}</div></div>
+                        </div>
+                    </div>
+
+                    <div class="card p-6 space-y-4">
+                        <h3 class="text-sm font-semibold text-gold-400">Grup İçi Komisyonsuz Nakit Transferi</h3>
+                        <p class="text-xs text-slate-400">Holding avantajı sayesinde bağlı şirketleriniz arasında anlık ve maliyetsiz sermaye aktarımı yapabilirsiniz.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                            <div>
+                                <label class="block text-slate-400 mb-1">Kaynak Şirket</label>
+                                <select id="ht-from" class="w-full text-xs">
+                                    ${st.companies.filter(c => c.status === "ACTIVE").map(c => `<option value="${c.id}">${c.name} (${this.fmt(c.cash)})</option>`).join("")}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Hedef Şirket</label>
+                                <select id="ht-to" class="w-full text-xs">
+                                    ${st.companies.filter(c => c.status === "ACTIVE").map(c => `<option value="${c.id}">${c.name} (${this.fmt(c.cash)})</option>`).join("")}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Tutar (₺)</label>
+                                <input id="ht-amount" type="number" min="10000" step="50000" value="250000" class="w-full text-xs">
+                            </div>
+                        </div>
+                        <button onclick="UIModule.actionHoldingTransfer()" class="btn-gold px-5 py-2 rounded-lg text-xs">Transferi Gerçekleştir</button>
+                    </div>
+                </div>
+            `;
+        },
+
+        renderBank(st) {
+            const eduMod = DataModule.EDUCATION_MODS[st.player.edu] || { loanRateDiscount: 0 };
+            const holdingDiscount = st.holding.established ? 3 : 0;
+            const currentRate = Math.max(8, st.economy.interestRate + 4 - eduMod.loanRateDiscount - holdingDiscount);
+            return `
+                <div class="space-y-6">
+                    <h2 class="text-xl font-bold text-white">Banka ve Krediler</h2>
+                    <div class="card p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-navy-700 pb-3">
+                            <div>
+                                <h3 class="text-sm font-semibold text-gold-400">Merkez Ticari Bank — Kredi Başvurusu</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Eğitim (${st.player.edu}): -${eduMod.loanRateDiscount} puan • Holding: -${holdingDiscount} puan indirim</p>
+                            </div>
+                            <span class="text-xs px-3 py-1 rounded bg-navy-800 border border-navy-700 text-white">Güncel Yıllık Faiz: <strong class="text-gold-400">%${currentRate.toFixed(1)}</strong></span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                            <div>
+                                <label class="block text-slate-400 mb-1">Kredi Tutarı</label>
+                                <select id="loan-amount" class="w-full text-sm">
+                                    <option value="250000">250.000 ₺</option>
+                                    <option value="500000">500.000 ₺</option>
+                                    <option value="1000000">1.000.000 ₺</option>
+                                    <option value="2500000">2.500.000 ₺</option>
+                                    <option value="5000000">5.000.000 ₺</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Vade</label>
+                                <select id="loan-term" class="w-full text-sm">
+                                    <option value="12">12 Ay</option>
+                                    <option value="24" selected>24 Ay</option>
+                                    <option value="36">36 Ay</option>
+                                    <option value="48">48 Ay</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="UIModule.actionTakeLoan()" class="btn-gold px-6 py-2.5 rounded-lg text-sm">Kredi Kullan</button>
+                    </div>
+
+                    <div class="card p-6">
+                        <h3 class="text-sm font-semibold text-white mb-3">Aktif Kredileriniz (${st.loans.length})</h3>
+                        ${st.loans.length === 0 ? `<p class="text-xs text-slate-400">Aktif banka krediniz bulunmamaktadır.</p>` : `
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="text-slate-400 border-b border-navy-700">
+                                    <tr><th class="pb-2">Banka</th><th class="pb-2">Anapara</th><th class="pb-2">Kalan Borç</th><th class="pb-2">Faiz</th><th class="pb-2">Aylık Taksit</th><th class="pb-2">Kalan Vade</th></tr>
+                                </thead>
+                                <tbody class="divide-y divide-navy-800">
+                                    ${st.loans.map(l => `
+                                        <tr>
+                                            <td class="py-2.5 font-medium text-white">${l.bank}</td>
+                                            <td class="py-2.5">${this.fmt(l.principal)}</td>
+                                            <td class="py-2.5 text-rose-400">${this.fmt(l.remaining)}</td>
+                                            <td class="py-2.5">%${l.rate.toFixed(1)}</td>
+                                            <td class="py-2.5 text-gold-400">${this.fmt(l.monthlyPayment)}</td>
+                                            <td class="py-2.5">${l.monthsLeft} Ay</td>
+                                        </tr>
+                                    `).join("")}
+                                </tbody>
+                            </table>
+                        </div>`}
+                    </div>
+                </div>
+            `;
+        },
+
+        renderEconomy(st) {
+            const e = st.economy;
+            return `
+                <div class="space-y-6">
+                    <h2 class="text-xl font-bold text-white">Makroekonomi & Haberler</h2>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="card p-4"><span class="text-xs text-slate-400">Yıllık Enflasyon</span><div class="text-xl font-bold text-rose-400 mt-1">%${e.inflation.toFixed(1)}</div></div>
+                        <div class="card p-4"><span class="text-xs text-slate-400">Politika Faizi</span><div class="text-xl font-bold text-gold-400 mt-1">%${e.interestRate.toFixed(1)}</div></div>
+                        <div class="card p-4"><span class="text-xs text-slate-400">Döviz Kuru (USD/TRY)</span><div class="text-xl font-bold text-white mt-1">${e.fxRate.toFixed(2)} ₺</div></div>
+                        <div class="card p-4"><span class="text-xs text-slate-400">GSYİH Büyümesi</span><div class="text-xl font-bold ${e.gdpGrowth >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-1">%${e.gdpGrowth.toFixed(1)}</div></div>
+                        <div class="card p-4"><span class="text-xs text-slate-400">Tüketici Talep Endeksi</span><div class="text-xl font-bold text-sky-400 mt-1">${e.demandIndex.toFixed(2)}x</div></div>
+                        <div class="card p-4"><span class="text-xs text-slate-400">Enerji Maliyet Endeksi</span><div class="text-xl font-bold text-amber-400 mt-1">${e.energyCostIndex.toFixed(2)}x</div></div>
+                        <div class="card p-4"><span class="text-xs text-slate-400">Kurumlar Vergisi</span><div class="text-xl font-bold text-slate-200 mt-1">%${Math.round(e.taxRate * 100)}</div></div>
+                    </div>
+
+                    <div class="card p-6">
+                        <h3 class="text-sm font-semibold text-gold-400 mb-4">Ekonomi & Şirket Haber Akışı</h3>
+                        <div class="space-y-3 text-xs">
+                            ${st.news.slice(0, 20).map(n => `
+                                <div class="border-l-2 border-gold-500 pl-3 py-1">
+                                    <div class="text-slate-400 text-[10px]">${n.date}</div>
+                                    <div class="font-semibold text-white">${n.title}</div>
+                                    <div class="text-slate-300 mt-0.5">${n.text}</div>
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>
+                </div>
+            `;
+        },
+
+        // --- AKSİYONLAR ---
+        actionHireEmp(compId, delta) {
+            const c = SimulationModule.state.companies.find(x => x.id === compId);
+            if (!c) return;
+            c.employees = Math.max(1, c.employees + delta);
+            StorageModule.save(SimulationModule.state);
+            this.render();
+        },
+        actionOpenBranch(compId, cost) {
+            const c = SimulationModule.state.companies.find(x => x.id === compId);
+            if (!c) return;
+            if (c.cash < cost) return this.showModal("Yetersiz Nakit", `Yeni şube açmak için şirket kasasında en az ${this.fmt(cost)} bulunmalıdır.`);
+            c.cash -= cost;
+            c.branches++;
+            c.employees += 3;
+            StorageModule.save(SimulationModule.state);
+            this.render();
+        },
+        updateCompField(compId, field, val) {
+            const c = SimulationModule.state.companies.find(x => x.id === compId);
+            if (!c) return;
+            c[field] = val;
+            StorageModule.save(SimulationModule.state);
+            this.render();
+        },
+        actionTransferCash(compId, dir) {
+            const c = SimulationModule.state.companies.find(x => x.id === compId);
+            const p = SimulationModule.state.player;
+            if (dir === "in") {
+                if (p.personalCash < 100000) return this.showModal("Yetersiz Bakiye", "Kişisel nakitiniz yetersiz.");
+                p.personalCash -= 100000;
+                c.cash += 100000;
+            } else {
+                if (c.cash < 100000) return this.showModal("Yetersiz Bakiye", "Şirket kasasında yeterli nakit yok.");
+                c.cash -= 100000;
+                p.personalCash += 100000;
+            }
+            StorageModule.save(SimulationModule.state);
+            this.render();
+        },
+        actionCreateCompany() {
+            const name = document.getElementById("nc-name").value.trim();
+            const sectorId = document.getElementById("nc-sector").value;
+            const icon = document.getElementById("nc-icon").value;
+            const color = document.getElementById("nc-color").value;
+            const sector = DataModule.SECTORS.find(s => s.id === sectorId);
+            if (!name) return this.showModal("Eksik Bilgi", "Lütfen bir şirket adı girin.");
+            if (SimulationModule.state.player.personalCash < sector.minCapital) {
+                return this.showModal("Yetersiz Sermaye", `Bu sektörde şirket kurmak için en az ${this.fmt(sector.minCapital)} kişisel nakit gereklidir.`);
+            }
+            SimulationModule.state.player.personalCash -= sector.minCapital;
+            const nc = CompanyModule.create(name, sectorId, icon, color, sector.minCapital, SimulationModule.state.holding.established);
+            nc.founded = `${DataModule.MONTHS[SimulationModule.state.date.month]} ${SimulationModule.state.date.year}`;
+            SimulationModule.state.companies.push(nc);
+            SimulationModule.state.selectedCompanyId = nc.id;
+            SimulationModule.state.activeTab = "companies";
+            StorageModule.save(SimulationModule.state);
+            this.render();
+        },
+        actionHireManager(mgrId) {
+            const st = SimulationModule.state;
+            const idx = st.managersPool.findIndex(m => m.id === mgrId);
+            if (idx === -1) return;
+            const [mgr] = st.managersPool.splice(idx, 1);
+            st.hiredManagers.push(mgr);
+            StorageModule.save(st);
+            this.render();
+        },
+        actionAssignManager(mgrId, compId) {
+            const m = SimulationModule.state.hiredManagers.find(x => x.id === mgrId);
+            if (!m) return;
+            m.assignedCompanyId = compId || null;
+            StorageModule.save(SimulationModule.state);
+            this.render();
+        },
+        actionFireManager(mgrId) {
+            SimulationModule.state.hiredManagers = SimulationModule.state.hiredManagers.filter(m => m.id !== mgrId);
+            StorageModule.save(SimulationModule.state);
+            this.render();
+        },
+        actionBuyAcquisition(acqId) {
+            const st = SimulationModule.state;
+            const idx = st.acquisitions.findIndex(a => a.id === acqId);
+            if (idx === -1) return;
+            const acq = st.acquisitions[idx];
+            if (st.player.personalCash < acq.price) {
+                return this.showModal("Yetersiz Sermaye", `Bu şirketi satın almak için ${this.fmt(acq.price)} kişisel nakit gereklidir.`);
+            }
+            st.player.personalCash -= acq.price;
+            st.acquisitions.splice(idx, 1);
+            const nc = CompanyModule.create(acq.name, acq.sectorId, "hexagon", "#d4a238", 150000, st.holding.established);
+            nc.branches = acq.branches;
+            nc.employees = acq.employees;
+            nc.debt = acq.debt;
+            nc.reputation = acq.reputation;
+            nc.founded = `${DataModule.MONTHS[st.date.month]} ${st.date.year} (Devralındı)`;
+            st.companies.push(nc);
+            st.news.unshift({
+                date: `${DataModule.MONTHS[st.date.month]} ${st.date.year}`,
+                title: `Satın Alma: ${acq.name}`,
+                text: `${st.player.fname} ${st.player.lname}, ${acq.name} şirketini ${this.fmt(acq.price)} bedelle bünyesine kattı.`
+            });
+            StorageModule.save(st);
+            this.showModal("Satın Alma Tamamlandı", `${acq.name} başarıyla şirketlerinize eklendi.`);
+            this.render();
+        },
+        actionTakeLoan() {
+            const st = SimulationModule.state;
+            const amount = parseInt(document.getElementById("loan-amount").value, 10);
+            const term = parseInt(document.getElementById("loan-term").value, 10);
+            const eduMod = DataModule.EDUCATION_MODS[st.player.edu] || { loanRateDiscount: 0 };
+            const holdingDiscount = st.holding.established ? 3 : 0;
+            const rate = Math.max(8, st.economy.interestRate + 4 - eduMod.loanRateDiscount - holdingDiscount);
+            const totalRepay = amount * (1 + (rate / 100) * (term / 12));
+            const monthlyPayment = Math.floor(totalRepay / term);
+            const principalPayment = Math.floor(amount / term);
+
+            st.loans.push({
+                id: "loan_" + Date.now(),
+                bank: "Merkez Ticari Bank",
+                principal: amount,
+                remaining: amount,
+                monthlyPayment,
+                principalPayment,
+                rate,
+                monthsLeft: term
+            });
+            st.player.personalCash += amount;
+            StorageModule.save(st);
+            this.showModal("Kredi Onaylandı", `${this.fmt(amount)} tutarındaki krediniz hesabınıza aktarıldı.<br>Aylık Taksit: <strong>${this.fmt(monthlyPayment)}</strong> (${term} Ay)`);
+            this.render();
+        },
+        actionStartInvestment(compId, invId) {
+            const c = SimulationModule.state.companies.find(x => x.id === compId);
+            const inv = DataModule.INVESTMENTS.find(x => x.id === invId);
+            if (!c || !inv) return;
+            if (!c.activeInvestments) c.activeInvestments = [];
+            if (c.activeInvestments.some(a => a.id === inv.id)) return;
+            c.activeInvestments.push({ id: inv.id, name: inv.name, monthlyCost: inv.monthlyCost, monthsLeft: inv.duration });
+            StorageModule.save(SimulationModule.state);
+            this.showModal("Yatırım Başlatıldı", `${c.name} için <strong>${inv.name}</strong> süreci başlatıldı.<br>${inv.desc}`);
+            this.render();
+        },
+        actionCreateHolding() {
+            const st = SimulationModule.state;
+            const name = document.getElementById("holding-name-input").value.trim() || `${st.player.lname.toUpperCase()} HOLDİNG`;
+            st.holding.established = true;
+            st.holding.name = name;
+            st.companies.forEach(c => { if (c.status === "ACTIVE") c.reputation = Math.min(100, c.reputation + 8); });
+            st.news.unshift({
+                date: `${DataModule.MONTHS[st.date.month]} ${st.date.year}`,
+                title: `Holding Kuruldu: ${name}`,
+                text: `Grup şirketlerine +8 itibar, +%8 sinerji verimliliği ve -3 puan kredi faizi indirimi tanımlandı.`
+            });
+            StorageModule.save(st);
+            this.render();
+        },
+        actionHoldingTransfer() {
+            const st = SimulationModule.state;
+            const fromId = document.getElementById("ht-from").value;
+            const toId = document.getElementById("ht-to").value;
+            const amount = parseInt(document.getElementById("ht-amount").value, 10) || 0;
+            if (fromId === toId) return this.showModal("Hata", "Kaynak ve hedef şirket aynı olamaz.");
+            if (amount <= 0) return this.showModal("Hata", "Lütfen geçerli bir transfer tutarı girin.");
+            const from = st.companies.find(c => c.id === fromId);
+            const to = st.companies.find(c => c.id === toId);
+            if (!from || !to) return;
+            if (from.cash < amount) return this.showModal("Yetersiz Bakiye", `${from.name} kasasında ${this.fmt(amount)} bulunmuyor.`);
+            from.cash -= amount;
+            to.cash += amount;
+            StorageModule.save(st);
+            this.showModal("Transfer Tamamlandı", `<strong>${from.name}</strong> şirketinden <strong>${to.name}</strong> şirketine komisyonsuz olarak <strong>${this.fmt(amount)}</strong> aktarıldı.`);
+            this.render();
+        }
+    };
+
+    // ==================== EVENT BAĞLANTILARI & BAŞLATMA ====================
+    window.onload = function () {
+        UIModule.initSetupScreen();
+        document.getElementById("modal-close-x").onclick = () => UIModule.closeModal();
+        document.getElementById("mobile-menu-btn").onclick = () => {
+            document.getElementById("sidebar").classList.toggle("-translate-x-full");
+        };
+        document.getElementById("btn-next-month").onclick = () => SimulationModule.advanceMonth();
+        document.getElementById("btn-next-quarter").onclick = () => {
+            for (let i = 0; i < 3; i++) {
+                if (!SimulationModule.state.isGameOver) SimulationModule.advanceMonth();
+            }
+        };
+        document.getElementById("btn-manual-save").onclick = () => {
+            if (StorageModule.save(SimulationModule.state)) UIModule.showModal("Kayıt Başarılı", "Oyun durumunuz tarayıcıya kaydedildi.");
+        };
+        document.getElementById("btn-export-json").onclick = () => StorageModule.exportJSON(SimulationModule.state);
+        document.getElementById("btn-reset-game").onclick = () => {
+            UIModule.showModal("Yeni Oyun", "Mevcut kaydınız silinerek başlangıç ekranına dönülecek. Emin misiniz?", [
+                { label: "İptal", cls: "btn-outline" },
+                { label: "Evet, Sıfırla", cls: "btn-gold", action: () => { StorageModule.clear(); location.reload(); } }
+            ]);
+        };
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+    };
+    </script>
+</body>
+</html>
